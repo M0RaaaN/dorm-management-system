@@ -42,6 +42,11 @@ const routes = [
         path: 'my-repairs', // F5 我的报修
         name: 'my-repairs',
         component: () => import('../views/center/MyRepairsView.vue')
+      },
+      {
+        path: 'my-fees', // O8 学生端：我的水电费（宿管录入后这里可查）
+        name: 'my-fees',
+        component: () => import('../views/center/MyFeesView.vue')
       }
     ]
   },
@@ -51,9 +56,14 @@ const routes = [
     component: () => import('../views/admin/StudentsView.vue') // F3 入住/调宿/退宿管理
   },
   {
-    path: '/admin/empty-bed', // E6 空床位统计面板（Vant 移动端，宿管专属：守卫 /admin/* 前缀已拦）
+    path: '/admin/empty-bed', // E6 空床位统计面板（宿管专属：守卫 /admin/* 前缀已拦）
     name: 'empty-bed',
     component: () => import('../views/admin/BedStatView.vue')
+  },
+  {
+    path: '/admin/fees', // O8 水电费录入与展示（宿管录入端，守卫 /admin/* 前缀已拦）
+    name: 'admin-fees',
+    component: () => import('../views/admin/FeesView.vue')
   },
   {
     path: '/mobile/repair',

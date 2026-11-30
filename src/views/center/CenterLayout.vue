@@ -1,6 +1,6 @@
 <script>
 import AppHeader from '../../components/AppHeader.vue'
-import { HomeFilled, Tools } from '@element-plus/icons-vue'
+import { HomeFilled, Tools, Coin } from '@element-plus/icons-vue'
 
 /**
  * F5 个人中心外壳（嵌套路由 · 尹佳怡分支融合版）
@@ -12,7 +12,7 @@ import { HomeFilled, Tools } from '@element-plus/icons-vue'
  */
 export default {
   name: 'CenterLayout',
-  components: { AppHeader, HomeFilled, Tools },
+  components: { AppHeader, HomeFilled, Tools, Coin },
   computed: {
     // 菜单高亮跟随当前嵌套子路由（router 模式）
     activePath() {
@@ -35,6 +35,9 @@ export default {
           </el-menu-item>
           <el-menu-item index="/center/my-repairs">
             <el-icon><Tools /></el-icon>我的报修
+          </el-menu-item>
+          <el-menu-item index="/center/my-fees">
+            <el-icon><Coin /></el-icon>我的水电费
           </el-menu-item>
         </el-menu>
       </el-card>

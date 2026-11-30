@@ -1,0 +1,5 @@
+[{"id":1,"roomId":101,"month":"2026-10","water":18.5,"electric":86.4,"waterUnit":3.5,"electricUnit":0.62,"paid":true,"recorder":"王宿管","note":"10 月正常抄表"},
+  {"id":2,"roomId":102,"month":"2026-10","water":12.0,"electric":64.2,"waterUnit":3.5,"electricUnit":0.62,"paid":true,"recorder":"王宿管","note":""},
+  {"id":3,"roomId":201,"month":"2026-10","water":22.8,"electric":92.7,"waterUnit":3.5,"electricUnit":0.62,"paid":false,"recorder":"王宿管","note":"待寝室长分摊"},
+  {"id":4,"roomId":101,"month":"2026-11","water":20.1,"electric":95.3,"waterUnit":3.5,"electricUnit":0.62,"paid":false,"recorder":"王宿管","note":"11 月已抄表"},
+  {"id":5,"roomId":201,"month":"2026-11","water":19.6,"electric":78.8,"waterUnit":3.5,"electricUnit":0.62,"paid":false,"recorder":"王宿管","note":""}]

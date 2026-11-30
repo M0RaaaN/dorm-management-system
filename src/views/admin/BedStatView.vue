@@ -1,31 +1,30 @@
 <script>
+import AppHeader from '../../components/AppHeader.vue'
 import { getBuildings, getRooms } from '../../api/dorm'
 
 /**
- * E6 空床位统计面板（Vant 移动端 · 组长模块）
+ * E6 空床位统计面板（PC 网页版 · 组长模块）
  *
- * 说明：本页参考组员构建产物中的 BedStat 设计以源码完整实现（产物内为半成品：
- * 数据加载为空 TODO、楼栋筛选 type="select" 在 Vant 4 不生效），并统一到项目口径：
- *  - 数据走 api/dorm.js 双通道接口，接口失败兜底（E01 口径）
- *  - 角色权限沿用路由守卫 MANAGER_ONLY（/admin/* 仅宿管），不另设 admin 口径
- *
- * 统计逻辑与产物一致：楼栋筛选 → 过滤寝室 → 总床位 / 已占用 / 空闲 / 空闲率 → 空闲寝室列表
+ * 演进说明：初版按组员构建产物（BedStat）的 Vant 移动端设计实现（手机壳容器）；
+ * 应组长要求改为 PC 网页页面，与其他管理页统一 Element Plus 风格：
+ *  - 布局：AppHeader 顶栏 + 四格统计卡（el-card）+ 楼栋筛选（el-select）+ 空闲寝室表格（el-table）
+ *  - 统计逻辑不变：楼栋筛选 → 过滤寝室 → 总床位 / 已占用 / 空闲 / 空闲率 → 空闲寝室列表
+ *  - 数据走 api/dorm.js 双通道接口，接口失败兜底（E01 口径）；权限沿用守卫 /admin/* 宿管专属
  */
 export default {
   name: 'BedStatView',
+  components: { AppHeader },
   data() {
     return {
       buildings: [], // 楼栋列表（筛选项）
       rooms: [], // 寝室列表（统计对象）
       selected: null, // 楼栋筛选值：null = 全部楼栋
-      showPicker: false, // 楼栋选择器弹层
       loading: false,
       loadError: false
     }
   },
   computed: {
     // 楼栋筛选：选了楼栋只统计该楼寝室（一对多：一栋 → 多寝室）
-    // 注意：rooms 数据字段是 buildingId（产物内误写 buildId，导致筛选失效与楼栋名 undefined）
     filteredRooms() {
       return this.selected ? this.rooms.filter((r) => r.buildingId === this.selected) : this.rooms
     },
@@ -42,26 +41,25 @@ export default {
     freeRate() {
       return this.totalBeds ? ((this.freeBeds / this.totalBeds) * 100).toFixed(1) : '0.0'
     },
-    // 空闲寝室列表（有余床的），补产物期望的派生字段：buildName / freeNum
+    // 入住率进度条配色（与 F2 列表页同款：0 灰 → 绿 → 橙 → 红）
+    rateColors() {
+      return [
+        { color: '#909399', percentage: 10 },
+        { color: '#67c23a', percentage: 70 },
+        { color: '#e6a23c', percentage: 99 },
+        { color: '#f56c6c', percentage: 100 }
+      ]
+    },
+    // 空闲寝室列表（有余床的），派生字段：楼栋名 / 空闲数 / 入住率
     freeRooms() {
       return this.filteredRooms
         .filter((r) => Number(r.capacity || 0) - Number((r.students || []).length) > 0)
         .map((r) => ({
           ...r,
           freeNum: Number(r.capacity || 0) - Number((r.students || []).length),
-          buildName: this.buildingName(r.buildingId)
+          buildName: this.buildingName(r.buildingId),
+          useRate: r.capacity ? Math.round(((r.students || []).length / r.capacity) * 100) : 0
         }))
-    },
-    // Picker 数据源（Vant 标准方案：van-popup + van-picker，替代产物中不生效的 field type=select）
-    pickerColumns() {
-      return [
-        { text: '全部楼栋', value: null },
-        ...this.buildings.map((b) => ({ text: b.name, value: b.id }))
-      ]
-    },
-    selectedName() {
-      const b = this.buildings.find((x) => x.id === this.selected)
-      return b ? b.name : ''
     }
   },
   mounted() {
@@ -85,141 +83,173 @@ export default {
       const b = this.buildings.find((x) => x.id === id)
       return b ? b.name : `${id} 栋`
     },
-    onPickerConfirm({ selectedValues, selectedOptions }) {
-      // 单列 Picker：selectedOptions[0].value 即楼栋 id（null = 全部）
-      this.selected = selectedOptions[0]?.value ?? null
-      this.showPicker = false
+    // 楼栋筛选切换（el-select clearable，清空 = 全部楼栋）
+    onSelectChange() {
+      // selected 变化由 v-model 自动同步，这里留作钩子位（与 F2 onBuildingChange 对齐口径）
     },
-    goRoom(room) {
+    goRoom(row) {
       // 点空闲寝室跳详情（动态路由 /room/:id，与 F2 列表页行为一致）
-      this.$router.push(`/room/${room.id}`)
+      this.$router.push(`/room/${row.id}`)
     }
   }
 }
 </script>
 
 <template>
-  <div class="phone-shell">
-    <div class="bed-stat-page">
-      <van-nav-bar title="E6 空床位统计" />
+  <div class="page">
+    <AppHeader />
 
-      <!-- 四格统计：总床位 / 已占用 / 空闲床位 / 空闲率 -->
-      <van-grid :column-num="2" class="stat-grid">
-        <!-- Vant GridItem 无 label 属性（产物内用法不生效）：用默认插槽自定义统计卡片 -->
-        <van-grid-item>
-          <div class="stat-cell"><div class="stat-num">{{ totalBeds }}</div><div class="stat-text">总床位</div></div>
-        </van-grid-item>
-        <van-grid-item>
-          <div class="stat-cell"><div class="stat-num">{{ usedBeds }}</div><div class="stat-text">已占用</div></div>
-        </van-grid-item>
-        <van-grid-item>
-          <div class="stat-cell"><div class="stat-num free">{{ freeBeds }}</div><div class="stat-text">空闲床位</div></div>
-        </van-grid-item>
-        <van-grid-item>
-          <div class="stat-cell"><div class="stat-num">{{ freeRate }}%</div><div class="stat-text">空闲率</div></div>
-        </van-grid-item>
-      </van-grid>
+    <main class="page-body" v-loading="loading">
+      <!-- 接口失败兜底（E01 口径） -->
+      <el-empty
+        v-if="loadError"
+        description="接口服务不可用：请确认已运行 npm run server（json-server :3001）"
+      >
+        <el-button type="primary" @click="init">重新加载</el-button>
+      </el-empty>
 
-      <!-- 楼栋筛选：readonly field + popup picker（Vant 标准下拉方案） -->
-      <van-cell-group class="filter-area">
-        <van-field
-          :model-value="selectedName"
-          label="筛选楼栋"
-          placeholder="全部楼栋"
-          readonly
-          is-link
-          @click="showPicker = true"
-        />
-      </van-cell-group>
+      <template v-else>
+        <!-- 四格统计卡：总床位 / 已占用 / 空闲床位 / 空闲率 -->
+        <div class="stat-cards">
+          <el-card class="stat-card" shadow="hover">
+            <div class="stat-num">{{ totalBeds }}</div>
+            <div class="stat-text">总床位</div>
+          </el-card>
+          <el-card class="stat-card" shadow="hover">
+            <div class="stat-num">{{ usedBeds }}</div>
+            <div class="stat-text">已占用</div>
+          </el-card>
+          <el-card class="stat-card" shadow="hover">
+            <div class="stat-num free">{{ freeBeds }}</div>
+            <div class="stat-text">空闲床位</div>
+          </el-card>
+          <el-card class="stat-card" shadow="hover">
+            <div class="stat-num">{{ freeRate }}%</div>
+            <div class="stat-text">空闲率</div>
+          </el-card>
+        </div>
 
-      <!-- 空闲寝室列表 -->
-      <van-cell-group title="空闲寝室列表">
-        <van-empty
-          v-if="loadError"
-          description="接口服务不可用：请确认已运行 npm run server"
-        />
-        <van-empty v-else-if="!freeRooms.length" description="暂无空闲寝室" />
-        <van-cell
-          v-for="r in freeRooms"
-          :key="r.id"
-          clickable
-          :title="`${r.buildName} ${r.roomNo}`"
-          :label="`容量：${r.capacity}｜空闲：${r.freeNum}`"
-          @click="goRoom(r)"
-        />
-      </van-cell-group>
+        <!-- 楼栋筛选（一对多：切换后统计与列表联动） -->
+        <div class="toolbar">
+          <el-select
+            v-model="selected"
+            class="building-select"
+            placeholder="全部楼栋"
+            clearable
+            @change="onSelectChange"
+          >
+            <el-option v-for="b in buildings" :key="b.id" :label="b.name" :value="b.id" />
+          </el-select>
+          <span class="toolbar-tip">
+            共 {{ filteredRooms.length }} 间寝室 · 空闲寝室 {{ freeRooms.length }} 间
+          </span>
+        </div>
 
-      <div v-if="loadError" class="retry-bar">
-        <van-button type="primary" size="small" plain @click="init">重新加载</van-button>
-      </div>
-
-      <van-popup v-model:show="showPicker" position="bottom" round>
-        <van-picker
-          title="选择楼栋"
-          :columns="pickerColumns"
-          @confirm="onPickerConfirm"
-          @cancel="showPicker = false"
-        />
-      </van-popup>
-
-      <van-overlay :show="loading" class="stat-loading">
-        <van-loading type="spinner" color="#1989fa" />
-      </van-overlay>
-    </div>
+        <!-- 空闲寝室表格 -->
+        <el-table :data="freeRooms" border stripe row-key="id">
+          <el-table-column prop="roomNo" label="寝室号" width="100" align="center" />
+          <el-table-column prop="buildName" label="所属楼栋" min-width="140" />
+          <el-table-column label="床位（已住/容量）" width="140" align="center">
+            <template #default="{ row }">
+              <b>{{ row.capacity - row.freeNum }}</b> / {{ row.capacity }}
+            </template>
+          </el-table-column>
+          <el-table-column label="空闲床位" width="110" align="center">
+            <template #default="{ row }">
+              <el-tag type="success" size="small">{{ row.freeNum }} 床</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="入住率" min-width="180">
+            <template #default="{ row }">
+              <el-progress :percentage="row.useRate" :stroke-width="10" :color="rateColors" />
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="90" align="center" fixed="right">
+            <template #default="{ row }">
+              <el-button type="primary" link size="small" @click="goRoom(row)">详情</el-button>
+            </template>
+          </el-table-column>
+          <template #empty>
+            <el-empty description="暂无空闲寝室" />
+          </template>
+        </el-table>
+      </template>
+    </main>
   </div>
 </template>
 
 <style scoped>
-.bed-stat-page {
-  min-height: 640px; /* 与手机壳容器等高，保证深色边框内完整背景 */
-  background: #f7f8fa;
-  padding-bottom: 16px;
-}
-
-.stat-grid {
-  margin-bottom: 12px;
-}
-
-/* 统计卡片：数字大字 + 说明小字（插槽自定义渲染） */
-.stat-grid :deep(.van-grid-item__content) {
-  padding: 14px 8px;
-}
-
-.stat-cell {
+.page {
+  min-height: 100%;
+  background: #f5f8fc;
   display: flex;
   flex-direction: column;
-  align-items: center;
+}
+
+.page-body {
+  flex: 1;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px 24px 32px;
+}
+
+/* 四格统计卡 */
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  text-align: center;
+  border-radius: 10px;
+  border: 1px solid #e6edf5;
+}
+
+.stat-card :deep(.el-card__body) {
+  padding: 20px 12px;
 }
 
 .stat-num {
-  font-size: 24px;
+  font-size: 30px;
   font-weight: 700;
-  color: #323233;
+  color: #1f2d3d;
   line-height: 1.2;
 }
 
 .stat-num.free {
-  color: #07c160; /* 空闲数用 Vant 成功色突出 */
+  color: #67c23a; /* 空闲数绿色突出（Element 成功色） */
 }
 
 .stat-text {
-  margin-top: 6px;
-  font-size: 12px;
-  color: #969799;
+  margin-top: 8px;
+  font-size: 13px;
+  color: #8a97a8;
 }
 
-.filter-area {
-  margin-bottom: 8px;
-}
-
-.retry-bar {
-  text-align: center;
-  padding: 8px 0;
-}
-
-.stat-loading {
+/* 筛选条 */
+.toolbar {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.building-select {
+  width: 220px;
+}
+
+.toolbar-tip {
+  font-size: 13px;
+  color: #8a97a8;
+}
+
+/* 窄屏降级：四卡变两列 */
+@media (max-width: 768px) {
+  .stat-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 </style>

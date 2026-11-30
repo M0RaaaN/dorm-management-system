@@ -70,3 +70,35 @@ export function putRoom(id, data) {
 export function deleteStudent(id) {
   return apiDelete(`/students/${id}`)
 }
+
+/* ==================== O8 水电费录入与展示（机动项，已实现） ==================== */
+
+// O8 水电费列表（宿管端：全部；学生端经 getFeesByRoom 按寝室过滤）
+export function getFees() {
+  return apiGet(isDev ? '/fees' : 'mock/fees.json')
+}
+
+// O8 某寝室的水电费历史（学生端「我的水电费」：按 roomId 查询参数过滤，倒序看账单）
+export function getFeesByRoom(roomId) {
+  if (isDev) {
+    return apiGet(`/fees?roomId=${roomId}&_sort=month&_order=desc`)
+  }
+  return apiGet('mock/fees.json').then((list) =>
+    list ? list.filter((f) => f.roomId === roomId).sort((a, b) => (a.month < b.month ? 1 : -1)) : null
+  )
+}
+
+// O8 新增水电费（宿管录入：POST 一条寝室月度账单）
+export function postFee(fee) {
+  return apiPost('/fees', fee)
+}
+
+// O8 编辑水电费（宿管改抄表数 / 标记缴费：PUT 全量对象）
+export function putFee(id, data) {
+  return apiPut(`/fees/${id}`, data)
+}
+
+// O8 删除水电费（录入有误时删除重录：DELETE 覆盖）
+export function deleteFee(id) {
+  return apiDelete(`/fees/${id}`)
+}
