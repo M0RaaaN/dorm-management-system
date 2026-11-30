@@ -8,7 +8,9 @@ export const useUserStore = defineStore('user', {
     token: '',
     name: '',
     role: '', // student | manager
-    studentId: '' // 学生角色才有，供「我的寝室 / 我的报修」按人查询
+    studentId: '', // 学生角色才有，供「我的寝室 / 我的报修」按人查询
+    username: '', // 登录账号（F5 修改密码时定位 users 表记录用）
+    userId: null // users 表记录 id
   }),
   getters: {
     isLogged: (state) => !!state.token,
@@ -31,6 +33,8 @@ export const useUserStore = defineStore('user', {
       this.name = u.name
       this.role = u.role
       this.studentId = u.studentId || ''
+      this.username = u.username
+      this.userId = u.id
       return { ok: true }
     },
     logout() {
@@ -38,6 +42,8 @@ export const useUserStore = defineStore('user', {
       this.name = ''
       this.role = ''
       this.studentId = ''
+      this.username = ''
+      this.userId = null
     }
   },
   persist: {

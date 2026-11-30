@@ -1,4 +1,4 @@
-import { apiGet } from './request'
+import { apiGet, apiPut } from './request'
 
 /**
  * 用户 / 登录相关接口（F1 登录 + 守卫 · 页面开发A）
@@ -27,4 +27,23 @@ export function login(username, password) {
   return apiGet('mock/users.json').then((list) =>
     list ? list.filter((u) => u.username === username && u.password === password) : null
   )
+}
+
+/**
+ * F5 修改密码：按 users 表 id 取整条用户记录（校验旧密码用）
+ * 生产环境 mock 只读，密码修改仅在开发版有效（线上演示口径同 F4 写操作）
+ */
+export function getUserById(id) {
+  return apiGet(isDev ? `/users/${id}` : `mock/users.json`).then((res) => {
+    // 开发环境直接返回对象；生产返回全量数组时再按 id 过滤
+    if (isDev || res === null) return res
+    return res.find((u) => u.id === id) || null
+  })
+}
+
+/**
+ * F5 修改密码：PUT 更新 users 表（json-server 全量替换，需带完整用户对象）
+ */
+export function putUser(id, data) {
+  return apiPut(`/users/${id}`, data)
 }

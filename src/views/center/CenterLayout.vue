@@ -1,92 +1,83 @@
+<script>
+import AppHeader from '../../components/AppHeader.vue'
+import { HomeFilled, Tools } from '@element-plus/icons-vue'
+
+/**
+ * F5 个人中心外壳（嵌套路由 · 尹佳怡分支融合版）
+ *
+ * 融合改动（组长交接书六件事）：
+ *  - 任务6 去双头：原顶部「张三」个人信息卡移除，统一用全站 AppHeader（登录人姓名经 Pinia 显示）
+ *  - 任务5 API 风格：script setup → 选项式 API（课程 T1 口径）
+ *  - 保留她的横向菜单卡 + 子页切换过渡动画（fade）
+ */
+export default {
+  name: 'CenterLayout',
+  components: { AppHeader, HomeFilled, Tools },
+  computed: {
+    // 菜单高亮跟随当前嵌套子路由（router 模式）
+    activePath() {
+      return this.$route.path
+    }
+  }
+}
+</script>
+
 <template>
-  <div class="center-container">
-    <!-- 顶部个人信息头部 (渐变卡片) -->
-    <el-card class="profile-header" shadow="hover">
-      <div class="user-info">
-        <el-avatar :size="64" src="https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png" />
-        <div class="text-info">
-          <h2>张三 <el-tag size="small" type="success">学生</el-tag></h2>
-          <p>学号：20230001 | 软件工程专业 | 辅导员：李老师</p>
-        </div>
+  <div class="page">
+    <AppHeader />
+
+    <div class="center-container">
+      <!-- 模块导航（我的寝室 / 我的报修），router 模式直接驱动嵌套路由 -->
+      <el-card class="menu-card" shadow="never">
+        <el-menu mode="horizontal" router :default-active="activePath" class="custom-menu">
+          <el-menu-item index="/center/my-room">
+            <el-icon><HomeFilled /></el-icon>我的寝室
+          </el-menu-item>
+          <el-menu-item index="/center/my-repairs">
+            <el-icon><Tools /></el-icon>我的报修
+          </el-menu-item>
+        </el-menu>
+      </el-card>
+
+      <!-- 子页面内容容器（嵌套路由出口 + 过渡动画） -->
+      <div class="content-area">
+        <router-view v-slot="{ Component }">
+          <transition name="fade" mode="out-in">
+            <component :is="Component" />
+          </transition>
+        </router-view>
       </div>
-    </el-card>
-
-    <!-- 导航菜单 (悬浮在卡片下方) -->
-    <el-card class="menu-card" shadow="never">
-      <el-menu
-        mode="horizontal"
-        router
-        :default-active="activePath"
-        class="custom-menu"
-      >
-        <el-menu-item index="/center/my-room">
-          <el-icon><HomeFilled /></el-icon>我的寝室
-        </el-menu-item>
-        <el-menu-item index="/center/my-repairs">
-          <el-icon><Tools /></el-icon>我的报修
-        </el-menu-item>
-      </el-menu>
-    </el-card>
-
-    <!-- 子页面内容容器 -->
-    <div class="content-area">
-      <router-view v-slot="{ Component }">
-        <transition name="fade" mode="out-in">
-          <component :is="Component" />
-        </transition>
-      </router-view>
     </div>
   </div>
 </template>
 
-<script setup>
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
-import { HomeFilled, Tools } from '@element-plus/icons-vue' // 引入图标
-
-const route = useRoute()
-const activePath = computed(() => route.path)
-</script>
-
 <style scoped>
-.center-container {
-  padding: 24px;
-  background-color: #f0f2f5;
-  min-height: calc(100vh - 60px); /* 减去顶部导航栏高度 */
+.page {
+  min-height: 100%;
+  background: #f5f8fc;
+  display: flex;
+  flex-direction: column;
 }
 
-/* 顶部信息卡片 */
-.profile-header {
-  border-radius: 12px;
-  background: linear-gradient(135deg, #ffffff 0%, #e6f7ff 100%);
-  border: none;
-  margin-bottom: 16px;
-}
-.user-info {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-.text-info h2 {
-  margin: 0 0 8px 0;
-  font-size: 20px;
-  color: #303133;
-}
-.text-info p {
-  margin: 0;
-  color: #606266;
-  font-size: 14px;
+.center-container {
+  flex: 1;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px 24px 32px;
 }
 
 /* 菜单卡片 */
 .menu-card {
   border-radius: 12px;
   margin-bottom: 16px;
-  border: none;
+  border: 1px solid #e6edf5;
 }
+
 .custom-menu {
-  border-bottom: none; /* 去掉底部自带的下划线 */
+  border-bottom: none; /* 去掉菜单自带的下划线 */
 }
+
 :deep(.el-menu-item) {
   font-size: 15px;
   font-weight: 500;
@@ -105,6 +96,7 @@ const activePath = computed(() => route.path)
 .fade-leave-active {
   transition: opacity 0.3s ease;
 }
+
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;

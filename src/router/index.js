@@ -30,7 +30,9 @@ const routes = [
     name: 'center',
     component: () => import('../views/center/CenterLayout.vue'),
     children: [
-      { path: '', redirect: 'my-room' },
+      // 修复：子路由 redirect 用相对 'my-room' 会被解析成根路径 /my-room（无匹配→白屏），
+      // 必须写绝对路径；并给空路径子路由命名，消除 vue-router 的命名警告
+      { path: '', name: 'center-index', redirect: '/center/my-room' },
       {
         path: 'my-room', // F5 我的寝室
         name: 'my-room',

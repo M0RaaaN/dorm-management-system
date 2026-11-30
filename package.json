@@ -17,6 +17,7 @@
     "pinia": "^3.0.0",
     "pinia-plugin-persistedstate": "^4.2.0",
     "element-plus": "^2.10.0",
+    "@element-plus/icons-vue": "^2.3.2",
     "vant": "^4.9.0",
     "axios": "^1.8.0"
   },

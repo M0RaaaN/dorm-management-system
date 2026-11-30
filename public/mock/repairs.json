@@ -1,5 +1,5 @@
-[
-  { "id": 1, "roomId": 101, "desc": "水龙头漏水，关不紧", "status": "待处理", "date": "2026-11-10", "reporterId": 301 },
-  { "id": 2, "roomId": 102, "desc": "灯管不亮", "status": "处理中", "date": "2026-11-11", "reporterId": 304 },
-  { "id": 3, "roomId": 201, "desc": "窗户合页松动", "status": "已完成", "date": "2026-11-05", "reporterId": 305 }
-]
+[{"id":1,"roomId":101,"reporterId":301,"reporter":"陈晓明","phone":"13800000001","location":"1栋 101室","submitTime":"2026-11-28 09:20","type":"水电","urgency":"紧急","desc":"水龙头漏水，关不紧","status":"待处理","images":[]},
+  {"id":2,"roomId":102,"reporterId":304,"reporter":"刘子昂","phone":"13800000004","location":"1栋 102室","submitTime":"2026-11-27 14:30","type":"家具","urgency":"一般","desc":"衣柜门合页脱落，柜门关不上","status":"处理中","worker":"王师傅","processNote":"已带工具前往维修，预计今日完成","images":[]},
+  {"id":3,"roomId":201,"reporterId":305,"reporter":"王雨欣","phone":"13800000005","location":"2栋 201室","submitTime":"2026-11-20 08:15","type":"家具","urgency":"一般","desc":"窗户合页松动，开窗有异响","status":"已完成","worker":"李师傅","finishTime":"2026-11-20 15:30","processNote":"已更换全新合页并加固螺丝","rating":5,"ratingComment":"师傅很专业，处理很快！","images":[]},
+  {"id":4,"roomId":101,"reporterId":301,"reporter":"陈晓明","phone":"13800000001","location":"1栋 101室","submitTime":"2026-11-15 10:00","type":"网络","urgency":"一般","desc":"书桌网线接口松动，频繁掉线","status":"已撤销","cancelTime":"2026-11-15 10:32","cancelReason":"自己重新插拔网线后恢复了","images":[]},
+  {"id":5,"roomId":101,"reporterId":301,"reporter":"陈晓明","phone":"13800000001","location":"1栋 101室","submitTime":"2026-11-05 21:40","type":"空调","urgency":"紧急","desc":"空调制冷时有异响","status":"已完成","worker":"周师傅","finishTime":"2026-11-06 11:20","processNote":"清洗滤网并更换风扇轴承","rating":4,"ratingComment":"第二天就来修了，态度不错","images":[]}]

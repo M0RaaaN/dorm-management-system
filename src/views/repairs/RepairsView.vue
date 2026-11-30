@@ -3,6 +3,7 @@ import { ElMessage } from 'element-plus'
 import AppHeader from '../../components/AppHeader.vue'
 import {
   getRooms,
+  getBuildings,
   getStudents,
   getRepairs,
   postRepair,
@@ -12,11 +13,9 @@ import {
 import { useUserStore } from '../../stores/user'
 
 /**
- * F4 报修提交与处理（页面开发A · 分支 feature/报修-姓名 · 硬指标 T5 + E7）
- * 核心点：
- *  - 角色分流渲染：学生 = 提交表单（POST）+ 我的报修；宿管 = 全部工单处理（PUT）
- *  - 状态流转（题目册技术侧重）：待处理 --开始处理--> 处理中 --标记完成--> 已完成
- *  - E7 报修历史筛选：radio 按状态过滤（dev 走 json-server ?status= 查询参数）
+ * F4 报修提交与处理（页面开发A · 硬指标 T5 + E7）
+ * 融合后口径（F5 大融合）：repairs 表已按丰富字段重构（type / urgency / location / submitTime 等），
+ * 本页与 F5「我的报修」共用同一套数据与状态口径：待处理 → 处理中 → 已完成（+ 已撤销）
  */
 const STATUS_FLOW = {
   // 状态 → 下一状态 + 按钮
@@ -24,7 +23,7 @@ const STATUS_FLOW = {
   处理中: { next: '已完成', action: '标记完成' },
   已完成: { next: null, action: '' }
 }
-const STATUS_TAG_TYPE = { 待处理: 'danger', 处理中: 'primary', 已完成: 'success' }
+const STATUS_TAG_TYPE = { 待处理: 'danger', 处理中: 'primary', 已完成: 'success', 已撤销: 'info' }
 
 export default {
   name: 'RepairsView',
@@ -34,14 +33,16 @@ export default {
       user: useUserStore(),
       repairs: [],
       rooms: [],
+      buildings: [],
       studentMap: {}, // reporterId → 学生姓名
       myStudent: null, // 学生登录者对应的学生记录（含数字 id / roomId）
-      statusFilter: '全部', // E7 状态筛选
+      statusFilter: '全部', // E7 状态筛选（含融合新增的已撤销态）
       loading: false,
       loadError: false,
-      form: { desc: '' }, // 学生提交表单
+      form: { type: '', urgency: '一般', desc: '' }, // 学生提交表单（丰富字段版）
       submitting: false,
       formRules: {
+        type: [{ required: true, message: '请选择报修类型', trigger: 'change' }],
         desc: [
           { required: true, message: '请描述故障情况', trigger: 'blur' },
           { min: 5, max: 100, message: '5 - 100 个字符', trigger: 'blur' }
@@ -51,7 +52,7 @@ export default {
   },
   computed: {
     statuses() {
-      return ['全部', '待处理', '处理中', '已完成']
+      return ['全部', '待处理', '处理中', '已完成', '已撤销']
     },
     // 学生视角：只看自己提交的（reporterId = 学生数字 id）
     visibleRepairs() {
@@ -80,19 +81,20 @@ export default {
       this.loading = true
       this.loadError = false
       // 学生需先按学号定位自己的学生记录（拿到数字 id 与所在寝室）
-      const tasks = [getRepairs(), getRooms(), getStudents()]
+      const tasks = [getRepairs(), getRooms(), getBuildings(), getStudents()]
       if (!this.user.isManager && this.user.studentId) {
         tasks.push(getStudentByStudentId(this.user.studentId))
       }
-      const [repairs, rooms, students, myStudent] = await Promise.all(tasks)
+      const [repairs, rooms, buildings, students, myStudent] = await Promise.all(tasks)
       this.loading = false
-      if (repairs === null || rooms === null || students === null) {
+      if (repairs === null || rooms === null || buildings === null || students === null) {
         this.loadError = true
-        this.repairs = this.rooms = []
+        this.repairs = this.rooms = this.buildings = []
         return
       }
       this.repairs = repairs
       this.rooms = rooms
+      this.buildings = buildings
       this.studentMap = {}
       students.forEach((s) => {
         this.studentMap[s.id] = s.name
@@ -109,8 +111,23 @@ export default {
       const room = this.rooms.find((r) => r.id === roomId)
       return room ? `${room.roomNo} 寝` : `#${roomId}`
     },
-    reporterText(reporterId) {
-      return this.studentMap[reporterId] || `#${reporterId}`
+    reporterText(row) {
+      // 融合后 repairs 自带 reporter 姓名；兼容旧数据回退 studentMap
+      return row.reporter || this.studentMap[row.reporterId] || `#${row.reporterId}`
+    },
+    // 报修位置（楼栋名 + 寝室号），POST 时写入 location 字段
+    locationText() {
+      if (!this.myStudent || !this.myStudent.roomId) return ''
+      const room = this.rooms.find((r) => r.id === this.myStudent.roomId)
+      if (!room) return ''
+      const b = this.buildings.find((x) => x.id === room.buildingId)
+      return `${b ? b.name : ''} ${room.roomNo}室`
+    },
+    nowString() {
+      // 与 db.json 存量数据同格式：YYYY-MM-DD HH:mm
+      const d = new Date()
+      const p = (n) => String(n).padStart(2, '0')
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
     },
     statusTagType(status) {
       return STATUS_TAG_TYPE[status] || 'info'
@@ -119,7 +136,7 @@ export default {
       return STATUS_FLOW[row.status] || { next: null, action: '' }
     },
 
-    /* ---------- 学生：提交报修（POST）---------- */
+    /* ---------- 学生：提交报修（POST，丰富字段版，与 F5 新增报修同口径）---------- */
     async submitRepair() {
       try {
         await this.$refs.repairForm.validate()
@@ -131,10 +148,16 @@ export default {
       // 新工单：状态从「待处理」起步，走完整状态流转链
       const repair = {
         roomId: this.myStudent.roomId,
+        reporterId: this.myStudent.id,
+        reporter: this.myStudent.name,
+        phone: this.myStudent.phone,
+        location: this.locationText(),
+        submitTime: this.nowString(),
+        type: this.form.type,
+        urgency: this.form.urgency,
         desc: this.form.desc.trim(),
         status: '待处理',
-        date: new Date().toISOString().slice(0, 10),
-        reporterId: this.myStudent.id
+        images: []
       }
       const res = await postRepair(repair)
       this.submitting = false
@@ -143,6 +166,7 @@ export default {
         return
       }
       ElMessage.success('报修已提交，等待宿管处理')
+      this.form.type = ''
       this.form.desc = ''
       this.init()
     },
@@ -197,6 +221,21 @@ export default {
           <el-form-item label="报修寝室">
             <el-input :model-value="myRoomText" disabled style="width: 220px" />
           </el-form-item>
+          <el-form-item label="报修类型" prop="type">
+            <el-select v-model="form.type" placeholder="请选择类型" style="width: 220px">
+              <el-option label="水电" value="水电" />
+              <el-option label="家具" value="家具" />
+              <el-option label="空调" value="空调" />
+              <el-option label="门锁" value="门锁" />
+              <el-option label="网络" value="网络" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="紧急程度">
+            <el-radio-group v-model="form.urgency">
+              <el-radio label="一般" value="一般" />
+              <el-radio label="紧急" value="紧急" />
+            </el-radio-group>
+          </el-form-item>
           <el-form-item label="故障描述" prop="desc">
             <el-input
               v-model="form.desc"
@@ -225,11 +264,14 @@ export default {
         <el-table-column label="寝室" width="100" align="center">
           <template #default="{ row }">{{ roomText(row.roomId) }}</template>
         </el-table-column>
-        <el-table-column prop="desc" label="故障描述" min-width="180" />
-        <el-table-column label="报修人" width="100" align="center">
-          <template #default="{ row }">{{ reporterText(row.reporterId) }}</template>
+        <el-table-column prop="desc" label="故障描述" min-width="170" show-overflow-tooltip />
+        <el-table-column prop="type" label="类型" width="80" align="center">
+          <template #default="{ row }">{{ row.type || '—' }}</template>
         </el-table-column>
-        <el-table-column prop="date" label="报修日期" width="110" align="center" />
+        <el-table-column label="报修人" width="100" align="center">
+          <template #default="{ row }">{{ reporterText(row) }}</template>
+        </el-table-column>
+        <el-table-column prop="submitTime" label="报修时间" width="160" align="center" />
 
         <el-table-column label="状态" width="92" align="center">
           <template #default="{ row }">
