@@ -49,6 +49,11 @@ const routes = [
     component: () => import('../views/admin/StudentsView.vue') // F3 入住/调宿/退宿管理
   },
   {
+    path: '/admin/empty-bed', // E6 空床位统计面板（Vant 移动端，宿管专属：守卫 /admin/* 前缀已拦）
+    name: 'empty-bed',
+    component: () => import('../views/admin/BedStatView.vue')
+  },
+  {
     path: '/mobile/repair',
     name: 'mobile-repair',
     component: () => import('../views/mobile/MobileRepairView.vue') // Vant 移动端（T4）

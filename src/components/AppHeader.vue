@@ -41,6 +41,9 @@ export default {
       <router-link v-if="user.isManager" class="nav-link" to="/admin/students">
         学生管理
       </router-link>
+      <router-link v-if="user.isManager" class="nav-link" to="/admin/empty-bed">
+        空床统计
+      </router-link>
     </nav>
 
     <div class="right">
