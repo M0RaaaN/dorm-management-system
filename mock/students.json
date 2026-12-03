@@ -1,10 +1,8 @@
-[
-  { "id": 301, "name": "陈晓明", "studentId": "32605150601", "gender": "男", "buildingId": 1, "roomId": 101, "phone": "13800000001" },
-  { "id": 302, "name": "李伟杰", "studentId": "32605150602", "gender": "男", "buildingId": 1, "roomId": 101, "phone": "13800000002" },
-  { "id": 303, "name": "张浩然", "studentId": "32605150603", "gender": "男", "buildingId": 1, "roomId": 101, "phone": "13800000003" },
-  { "id": 304, "name": "刘子昂", "studentId": "32605150604", "gender": "男", "buildingId": 1, "roomId": 102, "phone": "13800000004" },
-  { "id": 305, "name": "王雨欣", "studentId": "32605150605", "gender": "女", "buildingId": 2, "roomId": 201, "phone": "13800000005" },
-  { "id": 306, "name": "赵思涵", "studentId": "32605150606", "gender": "女", "buildingId": 2, "roomId": 201, "phone": "13800000006" },
-  { "id": 307, "name": "周锦程", "studentId": "32605150607", "gender": "男", "buildingId": null, "roomId": null, "phone": "13800000007" },
-  { "id": 308, "name": "郑晓彤", "studentId": "32605150608", "gender": "女", "buildingId": null, "roomId": null, "phone": "13800000008" }
-]
+[{"id":301,"name":"陈晓明","studentId":"32605150601","gender":"男","buildingId":1,"roomId":101,"phone":"13800000001","major":"计算机科学与技术","className":"计科6班","college":"信息工程学院","counselor":"李老师","birthday":"2004-05-20","politics":"共青团员","ethnicity":"汉族","email":"32605150601@stu.cdut.edu.cn","bed":"1号床","status":"在寝","lastReturn":"昨天 22:30"},
+  {"id":302,"name":"李伟杰","studentId":"32605150602","gender":"男","buildingId":1,"roomId":101,"phone":"13800000002","major":"计算机科学与技术","className":"计科6班","college":"信息工程学院","counselor":"李老师","birthday":"2004-09-12","politics":"共青团员","ethnicity":"汉族","email":"32605150602@stu.cdut.edu.cn","bed":"2号床","status":"在寝","lastReturn":"昨天 23:10"},
+  {"id":303,"name":"张浩然","studentId":"32605150603","gender":"男","buildingId":1,"roomId":101,"phone":"13800000003","major":"软件工程","className":"软工3班","college":"信息工程学院","counselor":"王老师","birthday":"2003-12-01","politics":"中共党员","ethnicity":"回族","email":"32605150603@stu.cdut.edu.cn","bed":"3号床","status":"外出","lastReturn":"今天 08:45"},
+  {"id":304,"name":"刘子昂","studentId":"32605150604","gender":"男","buildingId":1,"roomId":102,"phone":"13800000004","major":"网络工程","className":"网工1班","college":"信息工程学院","counselor":"赵老师","birthday":"2004-03-18","politics":"群众","ethnicity":"汉族","email":"32605150604@stu.cdut.edu.cn","bed":"1号床","status":"在寝","lastReturn":"昨天 22:05"},
+  {"id":305,"name":"王雨欣","studentId":"32605150605","gender":"女","buildingId":2,"roomId":201,"phone":"13800000005","major":"数据科学与大数据技术","className":"大数据2班","college":"信息工程学院","counselor":"孙老师","birthday":"2004-07-25","politics":"共青团员","ethnicity":"汉族","email":"32605150605@stu.cdut.edu.cn","bed":"1号床","status":"在寝","lastReturn":"昨天 21:50"},
+  {"id":306,"name":"赵思涵","studentId":"32605150606","gender":"女","buildingId":2,"roomId":201,"phone":"13800000006","major":"物联网工程","className":"物联网1班","college":"信息工程学院","counselor":"孙老师","birthday":"2004-11-02","politics":"共青团员","ethnicity":"满族","email":"32605150606@stu.cdut.edu.cn","bed":"2号床","status":"请假","lastReturn":"前天 18:20"},
+  {"id":307,"name":"周锦程","studentId":"32605150607","gender":"男","buildingId":null,"roomId":null,"phone":"13800000007","major":"计算机科学与技术","className":"计科6班","college":"信息工程学院","counselor":"李老师","birthday":"2004-06-14","politics":"群众","ethnicity":"汉族","email":"32605150607@stu.cdut.edu.cn","bed":null,"status":"未分配","lastReturn":"—"},
+  {"id":308,"name":"郑晓彤","studentId":"32605150608","gender":"女","buildingId":null,"roomId":null,"phone":"13800000008","major":"软件工程","className":"软工3班","college":"信息工程学院","counselor":"王老师","birthday":"2005-01-08","politics":"共青团员","ethnicity":"汉族","email":"32605150608@stu.cdut.edu.cn","bed":null,"status":"未分配","lastReturn":"—"}]
