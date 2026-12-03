@@ -1,0 +1,1 @@
+import{L as e,V as t,d as n,m as r,t as i,v as a}from"./_plugin-vue_export-helper-2u87kDKJ.js";var o={name:`MyRoomView`},s={style:{padding:`24px`}};function c(i,o,c,l,u,d){let f=t(`el-empty`);return e(),r(`div`,s,[o[0]||=n(`h3`,null,`我的寝室`,-1),a(f,{description:`页面建设中（骨架占位）`})])}var l=i(o,[[`render`,c]]);export{l as default};
